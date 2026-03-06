@@ -3,6 +3,8 @@ import DashboardLayout from '../components/layout/DashboardLayout';
 import { Calendar, FileText, Paperclip, AlertCircle, Info } from 'lucide-react';
 import { differenceInBusinessDays, format, isWeekend, addDays } from 'date-fns';
 import { useAuth } from '../context/AuthContext';
+import { toast, Toaster } from 'react-hot-toast';
+
 
 const ApplyLeave = () => {
     const { leaves, balances, addLeave, holidays } = useAuth();
