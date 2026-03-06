@@ -1,19 +1,27 @@
 import React, { useState } from 'react';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import { Search, Download, FileText, CheckCircle, Clock } from 'lucide-react';
-import { mockTimesheets } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
 
 const TimesheetHistory = () => {
-    const { user, checkPermission } = useAuth();
+    const { user, checkPermission, timesheets } = useAuth();
     const [searchTerm, setSearchTerm] = useState('');
 
-    const filteredTimesheets = mockTimesheets.filter(ts => {
+    const filteredTimesheets = timesheets.filter(ts => {
         const isOwner = checkPermission('admin') ? true : ts.employeeName === user.name;
         const matchesSearch = ts.project.toLowerCase().includes(searchTerm.toLowerCase()) ||
             ts.task.toLowerCase().includes(searchTerm.toLowerCase());
         return isOwner && matchesSearch;
     });
+
+    const totalApproved = filteredTimesheets
+        .filter(ts => ts.status === 'approved')
+        .reduce((acc, curr) => acc + parseFloat(curr.hours || 0), 0);
+
+    const totalPending = filteredTimesheets
+        .filter(ts => ts.status === 'pending')
+        .reduce((acc, curr) => acc + parseFloat(curr.hours || 0), 0);
+
 
     const getStatusBadge = (status) => {
         const statusLower = status.toLowerCase();
@@ -88,7 +96,7 @@ const TimesheetHistory = () => {
                         </div>
                         <div>
                             <p style={styles.summaryLabel}>Total Approved</p>
-                            <h4 style={styles.summaryValue}>160 hrs</h4>
+                            <h4 style={styles.summaryValue}>{totalApproved} hrs</h4>
                         </div>
                     </div>
                     <div style={styles.summaryItem}>
@@ -97,7 +105,7 @@ const TimesheetHistory = () => {
                         </div>
                         <div>
                             <p style={styles.summaryLabel}>Total Pending</p>
-                            <h4 style={styles.summaryValue}>8 hrs</h4>
+                            <h4 style={styles.summaryValue}>{totalPending} hrs</h4>
                         </div>
                     </div>
                 </div>

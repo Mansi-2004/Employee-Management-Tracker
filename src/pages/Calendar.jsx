@@ -14,9 +14,10 @@ import {
     addDays,
     eachDayOfInterval
 } from 'date-fns';
-import { mockHolidays, mockLeaves } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
 
 const CalendarView = () => {
+    const { leaves, holidays } = useAuth();
     const [currentMonth, setCurrentMonth] = useState(new Date());
 
     const nextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
@@ -73,8 +74,8 @@ const CalendarView = () => {
                 formattedDate = format(day, "d");
                 const cloneDay = day;
 
-                const holiday = mockHolidays.find(h => isSameDay(new Date(h.date), day));
-                const dayLeaves = mockLeaves.filter(l => {
+                const holiday = holidays.find(h => isSameDay(new Date(h.date), day));
+                const dayLeaves = leaves.filter(l => {
                     const start = new Date(l.startDate);
                     const end = new Date(l.endDate);
                     return day >= start && day <= end && l.status === 'approved';
